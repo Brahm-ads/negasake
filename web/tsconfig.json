@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+
+    // vite.config.ts 에서 node:url 을 쓰므로 node 타입이 필요하다.
+    "types": ["vite/client", "node"],
+
+    /*
+     * 타입 검사를 엄격하게 켠다.
+     * Java 의 컴파일 오류에 해당하는 안전망을 최대한 확보하는 것이 목적이다.
+     * 특히 noUncheckedIndexedAccess 는 배열 접근 결과를 undefined 가능으로 다뤄
+     * 슬롯 목록을 인덱스로 접근할 때의 실수를 잡아 준다.
+     */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}

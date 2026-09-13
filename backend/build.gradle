@@ -1,0 +1,64 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'kr.negasake'
+version = '0.0.1-SNAPSHOT'
+description = 'negasake — 사케 커스텀 세트 주문 시스템 백엔드'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // 웹(REST) 및 JPA
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    // 인증/인가. 프론트엔드가 별도 도메인(Vercel)에서 동작하므로
+    // 세션 쿠키 대신 JWT 를 쓴다. 쿠키는 크로스 사이트 제약이 까다롭다.
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+    // 요청 DTO 검증(@Valid, @NotBlank 등)
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Swagger UI / OpenAPI 문서. 프론트엔드와 API 계약을 맞추는 데 쓴다.
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.6'
+
+    // Lombok — 보일러플레이트 축소
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // 개발 편의: 코드 수정 시 자동 재시작
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    // PostgreSQL 드라이버(운영 DB)
+    runtimeOnly 'org.postgresql:postgresql'
+
+    // 테스트
+    testImplementation 'com.h2database:h2'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    // 속성 기반 테스트(PBT).
+    // 슬롯 계산과 포인트 산출은 경계 조건이 많아 예시 기반 테스트로는 놓치기 쉽다.
+    testImplementation 'net.jqwik:jqwik:1.9.2'
+}
+
+tasks.named('test') {
+    useJUnitPlatform {
+        includeEngines 'jqwik', 'junit-jupiter'
+    }
+}

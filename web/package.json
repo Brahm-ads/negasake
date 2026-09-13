@@ -1,0 +1,27 @@
+{
+  "name": "negasake-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "negasake — 사케 커스텀 세트 주문 시스템 프론트엔드 (고객 + 관리자 통합)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit"
+  },
+  "dependencies": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-router-dom": "7.6.2",
+    "zustand": "5.0.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.2",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "@vitejs/plugin-react": "4.5.2",
+    "typescript": "5.8.3",
+    "vite": "6.3.5"
+  }
+}

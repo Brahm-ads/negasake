@@ -1,0 +1,150 @@
+/*
+  기본 스타일.
+  Tailwind 같은 유틸리티 프레임워크는 넣지 않았다. 배울 것을 하나라도 줄이려는 것이고,
+  필요해지면 나중에 도입할 수 있다.
+*/
+
+:root {
+  --bg: #14110f;
+  --surface: #1e1a17;
+  --surface-2: #262119;
+  --line: #3a332b;
+  --ink: #ece7df;
+  --ink-mid: #b0a696;
+  --ink-dim: #7d7365;
+  /* 사케 — 쌀·나무통을 연상시키는 앰버 계열 */
+  --accent: #c8933b;
+  --accent-hover: #b8842e;
+  --accent-text: #e5b968;
+  --red: #e0675c;
+  --green: #6aa96f;
+  --radius: 10px;
+  --radius-sm: 6px;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hint {
+  color: var(--ink-mid);
+  font-size: 0.9rem;
+}
+
+.page-loading {
+  padding: 3rem;
+  text-align: center;
+  color: var(--ink-mid);
+}
+
+.placeholder {
+  margin-top: 1.2rem;
+  padding: 1.2rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink-mid);
+}
+
+/* ---------- 고객 쇼핑몰 ---------- */
+.shop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.shop-header nav {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.brand {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--accent-text);
+  letter-spacing: -0.5px;
+}
+.nickname {
+  font-size: 0.9rem;
+  color: var(--ink-mid);
+}
+.shop-main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+.shop-footer {
+  padding: 2rem 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-dim);
+  text-align: center;
+}
+
+/* ---------- 관리자 ---------- */
+.admin {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  min-height: 100vh;
+}
+.admin-nav {
+  padding: 1.2rem;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+.admin-nav nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+.admin-main {
+  padding: 1.5rem 2rem;
+}
+
+@media (max-width: 640px) {
+  .admin {
+    grid-template-columns: 1fr;
+  }
+  .admin-nav {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+}
