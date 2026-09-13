@@ -1,11 +1,15 @@
 import { create } from 'zustand';
 
+import { calculateEarnedPoint } from '@/lib/rounding';
 import type {
+  EligibilityResult,
+  PointPolicy,
   PriceBreakdown,
   Product,
   SetItem,
   SetProduct,
   SlotPolicy,
+  SurchargePolicy,
 } from '@/types/domain';
 
 /*
@@ -168,22 +172,19 @@ export const useCartStore = create<CartState>((set, get) => ({
 /**
  * 표시용 가격·포인트 계산.
  *
- * 스토어 밖에 둔 이유는 두 가지다.
- *  1) 부대비용과 적립률은 서버 설정값이라 스토어가 알아야 할 상태가 아니다.
- *  2) 순수 함수라 테스트하기 쉽다.
+ * <p>스토어 밖의 순수 함수로 둔 이유는 두 가지다. 부대비용과 적립 정책은 서버 설정값이라
+ * 스토어가 가질 상태가 아니고, 순수 함수라 테스트하기 쉽다.</p>
  *
- * 이 값은 화면 표시 전용이다. 주문 확정 시에는 서버가 다시 계산하며,
- * 클라이언트가 보낸 금액은 신뢰하지 않는다.
+ * <p>이 값은 <b>화면 표시 전용</b>이다. 주문 확정 시에는 서버가 다시 계산하며,
+ * 클라이언트가 보낸 금액과 포인트는 신뢰하지 않는다.</p>
  */
 export function calculatePrice(params: {
   items: SetItem[];
   fixedItems: SetItem[];
-  requiredPoint: number;
-  packagingFee: number;
-  shippingFee: number;
-  coolShippingFee: number;
-  /** 적립률. 0.05 = 5% */
-  pointRate: number;
+  surcharge: SurchargePolicy;
+  pointPolicy: PointPolicy;
+  /** 구성에 쿨편 대상 상품이 포함되는지. 상품 속성으로 판정한다. */
+  needsCoolShipping: boolean;
 }): PriceBreakdown {
   const all = [...params.fixedItems, ...params.items];
 
@@ -192,27 +193,75 @@ export function calculatePrice(params: {
     0,
   );
 
+  // 무료 배송 기준을 넘으면 배송비를 부과하지 않는다.
+  // threshold 가 null 이면 기준을 쓰지 않고 항상 부과한다.
+  const { freeShippingThreshold } = params.surcharge;
+  const shippingFee =
+    freeShippingThreshold !== null && itemsTotal >= freeShippingThreshold
+      ? 0
+      : params.surcharge.shippingFee;
+
+  // 쿨편은 상품 수와 무관하게 주문당 1회만 부과한다.
+  const coolShippingFee = params.needsCoolShipping
+    ? params.surcharge.coolShippingFee
+    : 0;
+
+  const grandTotal =
+    itemsTotal + params.surcharge.packagingFee + shippingFee + coolShippingFee;
+
   // 적립 제외 상품은 적립 대상 금액에서 뺀다.
   // 부대비용은 애초에 포함하지 않는다(상품 금액 기준 적립).
   const pointEligibleAmount = all
     .filter((i) => !i.product.pointExcluded)
     .reduce((sum, i) => sum + i.product.unitPrice * i.quantity, 0);
 
-  // 소수점은 버림으로 통일한다. 올림과 섞이면 서버 계산과 1포인트씩 어긋난다.
-  const earnedPoint = Math.floor(pointEligibleAmount * params.pointRate);
+  const earnedPoint = calculateEarnedPoint(
+    pointEligibleAmount,
+    params.pointPolicy.ratePercent,
+    params.pointPolicy.roundingMode,
+  );
 
-  const grandTotal =
-    itemsTotal + params.packagingFee + params.shippingFee + params.coolShippingFee;
+  // 요구 포인트는 구성 상품의 요구 포인트 합이다(수량 반영).
+  // 이 포인트는 차감되지 않는다. 구매 자격 판정에만 쓰인다.
+  const requiredPoint = all.reduce(
+    (sum, i) => sum + i.product.requiredPoint * i.quantity,
+    0,
+  );
 
   return {
     itemsTotal,
-    packagingFee: params.packagingFee,
-    shippingFee: params.shippingFee,
-    coolShippingFee: params.coolShippingFee,
+    packagingFee: params.surcharge.packagingFee,
+    shippingFee,
+    coolShippingFee,
     grandTotal,
     pointEligibleAmount,
     earnedPoint,
-    requiredPoint: params.requiredPoint,
-    netRequiredPoint: params.requiredPoint - earnedPoint,
+    requiredPoint,
+    netRequiredPoint: requiredPoint - earnedPoint,
+  };
+}
+
+/**
+ * 구매 자격 판정.
+ *
+ * <p>포인트는 결제 수단이 아니라 자격이다. 요구 포인트에서 이번 주문의 적립 포인트를 뺀
+ * 값이 보유 포인트 이하이면 주문할 수 있고, 주문해도 포인트는 차감되지 않는다.</p>
+ *
+ * <pre>
+ *   보유 200P, 요구 250P, 적립 50P
+ *   → 실제 필요 250 - 50 = 200P ≤ 보유 200P  → 주문 가능
+ * </pre>
+ *
+ * <p>이 판정은 화면 안내용이다. 서버가 주문 확정 시 다시 판정한다.</p>
+ */
+export function checkEligibility(
+  price: PriceBreakdown,
+  pointBalance: number,
+): EligibilityResult {
+  const shortfall = Math.max(0, price.netRequiredPoint - pointBalance);
+  return {
+    eligible: shortfall === 0,
+    pointBalance,
+    shortfall,
   };
 }
